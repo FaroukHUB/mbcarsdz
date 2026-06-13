@@ -1,0 +1,67 @@
+[
+    {
+        "name": "Audi",
+        "label": "Audi",
+        "logo": "assets/Audi.webp"
+    },
+    {
+        "name": "BMW",
+        "label": "BMW",
+        "logo": "assets/bmw.svg"
+    },
+    {
+        "name": "Dacia",
+        "label": "Dacia",
+        "logo": "assets/dacia.jpg"
+    },
+    {
+        "name": "Fiat",
+        "label": "Fiat",
+        "logo": "assets/fiat.svg"
+    },
+    {
+        "name": "Hyundai",
+        "label": "Hyundai",
+        "logo": "assets/Hyundai.svg"
+    },
+    {
+        "name": "kia",
+        "label": "Kia",
+        "logo": "assets/logokia.jpg"
+    },
+    {
+        "name": "Mercedes",
+        "label": "Mercedes",
+        "logo": "assets/mercedes.svg"
+    },
+    {
+        "name": "Peugeot",
+        "label": "Peugeot",
+        "logo": "assets/peugeot.svg"
+    },
+    {
+        "name": "Renault",
+        "label": "Renault",
+        "logo": "assets/renault.svg"
+    },
+    {
+        "name": "Seat",
+        "label": "SEAT",
+        "logo": "assets/Seat.svg"
+    },
+    {
+        "name": "Suzuki",
+        "label": "Suzuki",
+        "logo": "assets/logosuzuki.jpg"
+    },
+    {
+        "name": "VW",
+        "label": "Volkswagen",
+        "logo": "assets/vw.png"
+    },
+    {
+        "name": "Skoda",
+        "label": "Škoda",
+        "logo": "assets/skoda.svg"
+    }
+]

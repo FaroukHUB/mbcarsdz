@@ -4,10 +4,9 @@ require_once __DIR__ . '/data.php';
 require_once __DIR__ . '/layout.php';
 admin_require_login();
 
-$vehicles = load_vehicles();
-$cats     = vehicle_categories();
-$logos    = brand_logos();
-$brands   = known_brands();
+$vehicles   = load_vehicles();
+$cats       = vehicle_categories();
+$brandsList = load_brands(); // marques disponibles (onglet Marques)
 
 $index  = isset($_GET['index']) ? (int) $_GET['index'] : null;
 $isEdit = ($index !== null && isset($vehicles[$index]));
@@ -28,7 +27,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fullName = trim($_POST['full_name'] ?? '');
         $price    = trim($_POST['price'] ?? '');
         $category = trim($_POST['category'] ?? '');
-        $logo     = trim($_POST['logo'] ?? '');
         $image    = trim($_POST['current_image'] ?? '');
 
         if ($brand === '')    $errors[] = "La marque est obligatoire.";
@@ -36,19 +34,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($price === '')    $errors[] = "Le prix est obligatoire.";
         if (!array_key_exists($category, $cats)) $errors[] = "La catégorie est invalide.";
 
-        // Logo de la marque téléversé (utile pour une NOUVELLE marque).
-        try {
-            $uploadedLogo = handle_image_upload('logo_file');
-            if ($uploadedLogo !== null) {
-                $logo = $uploadedLogo;
-            }
-        } catch (Throwable $e) {
-            $errors[] = $e->getMessage();
-        }
-
-        // Si toujours pas de logo mais la marque est déjà connue, on reprend le sien.
-        if ($logo === '' && isset($logos[$brand])) {
-            $logo = $logos[$brand];
+        // Le logo provient de la marque choisie (géré dans l'onglet Marques).
+        $logo = ($brand !== '') ? brand_logo_for($brand) : '';
+        if ($brand !== '' && find_brand_index($brandsList, $brand) < 0) {
+            $errors[] = "La marque sélectionnée n'existe pas. Créez-la dans l'onglet « Marques ».";
         }
 
         // Image téléversée (facultatif en modification, obligatoire à la création).
@@ -106,6 +95,13 @@ admin_header($isEdit ? 'Modifier un véhicule' : 'Ajouter un véhicule');
   </div>
 <?php endif; ?>
 
+<?php if (empty($brandsList)): ?>
+  <div class="errors">
+    Aucune marque n'existe encore. Commencez par créer une marque dans l'onglet
+    <a href="brands.php">« Marques »</a> avant d'ajouter un véhicule.
+  </div>
+<?php endif; ?>
+
 <div class="card">
   <form method="post" enctype="multipart/form-data" action="edit.php<?= $isEdit ? '?index=' . $index : '' ?>">
     <?= admin_csrf_field() ?>
@@ -114,10 +110,15 @@ admin_header($isEdit ? 'Modifier un véhicule' : 'Ajouter un véhicule');
     <div class="row">
       <div class="field">
         <label>Marque *</label>
-        <input type="text" name="brand" id="brand" list="brandList" value="<?= admin_e($v['brand'] ?? '') ?>" required>
-        <datalist id="brandList">
-          <?php foreach ($brands as $b): ?><option value="<?= admin_e($b) ?>"></option><?php endforeach; ?>
-        </datalist>
+        <select name="brand" required>
+          <option value="" disabled <?= ($v['brand'] ?? '') === '' ? 'selected' : '' ?>>— Choisir une marque —</option>
+          <?php foreach ($brandsList as $b): ?>
+            <option value="<?= admin_e($b['name']) ?>" <?= (mb_strtolower($v['brand'] ?? '') === mb_strtolower($b['name'])) ? 'selected' : '' ?>>
+              <?= admin_e($b['label'] ?? $b['name']) ?>
+            </option>
+          <?php endforeach; ?>
+        </select>
+        <p class="muted" style="margin:6px 0 0;">Le logo est géré dans l'onglet <a href="brands.php">Marques</a>.</p>
       </div>
       <div class="field">
         <label>Modèle / variante</label>
@@ -145,19 +146,7 @@ admin_header($isEdit ? 'Modifier un véhicule' : 'Ajouter un véhicule');
           <?php endforeach; ?>
         </select>
       </div>
-      <div class="field">
-        <label>Logo de la marque <span class="muted">(auto si marque connue)</span></label>
-        <input type="text" name="logo" id="logo" value="<?= admin_e($v['logo'] ?? '') ?>" placeholder="Ex : assets/vw.png">
-        <div style="margin-top:10px;">
-          <label class="muted">Nouveau logo — uniquement pour une nouvelle marque :</label>
-          <input type="file" name="logo_file" accept=".png,.svg,.jpg,.jpeg,.webp">
-        </div>
-        <?php if (!empty($v['logo'])): ?>
-          <div class="preview" style="margin-top:8px;">
-            <img src="../<?= admin_e($v['logo']) ?>" alt="" style="max-width:90px; background:#fff; padding:4px; border-radius:6px;">
-          </div>
-        <?php endif; ?>
-      </div>
+      <div class="field"></div>
     </div>
 
     <div class="field full">
@@ -177,20 +166,5 @@ admin_header($isEdit ? 'Modifier un véhicule' : 'Ajouter un véhicule');
     </div>
   </form>
 </div>
-
-<script>
-  // Pré-remplissage automatique du logo selon la marque choisie.
-  var BRAND_LOGOS = <?= json_encode($logos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
-  var brandInput = document.getElementById('brand');
-  var logoInput  = document.getElementById('logo');
-  if (brandInput && logoInput) {
-    brandInput.addEventListener('change', function () {
-      var key = brandInput.value.trim();
-      if (BRAND_LOGOS[key] && logoInput.value.trim() === '') {
-        logoInput.value = BRAND_LOGOS[key];
-      }
-    });
-  }
-</script>
 <?php
 admin_footer();

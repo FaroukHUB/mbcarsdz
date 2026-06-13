@@ -1,7 +1,10 @@
 <?php
 // =============================================================
 //  Accès aux données véhicules (data/vehicles.json)
+//  et marques (data/brands.json)
 // =============================================================
+
+require_once __DIR__ . '/../data/brands.php';
 
 function vehicles_json_path(): string
 {
@@ -43,6 +46,71 @@ function vehicle_categories(): array
         'berline'  => 'Berline',
         'citadine' => 'Citadine',
     ];
+}
+
+// ----------------------------------------------------------------------------
+//  Marques (data/brands.json)
+// ----------------------------------------------------------------------------
+
+function save_brands(array $brands): bool
+{
+    $path = brands_json_path();
+    $json = json_encode(
+        array_values($brands),
+        JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+    );
+    if ($json === false) {
+        return false;
+    }
+    $tmp = $path . '.tmp';
+    if (file_put_contents($tmp, $json, LOCK_EX) === false) {
+        return false;
+    }
+    return rename($tmp, $path);
+}
+
+// Recherche l'index d'une marque par son nom (insensible à la casse). -1 si absente.
+function find_brand_index(array $brands, string $name): int
+{
+    foreach ($brands as $i => $b) {
+        if (mb_strtolower($b['name'] ?? '') === mb_strtolower($name)) {
+            return $i;
+        }
+    }
+    return -1;
+}
+
+// Nombre de véhicules rattachés à une marque (insensible à la casse).
+function count_vehicles_for_brand(string $name): int
+{
+    $n = 0;
+    foreach (load_vehicles() as $v) {
+        if (mb_strtolower(trim($v['brand'] ?? '')) === mb_strtolower($name)) {
+            $n++;
+        }
+    }
+    return $n;
+}
+
+// Quand une marque change (renommage et/ou nouveau logo), on répercute sur
+// tous les véhicules concernés pour garder le site cohérent.
+function propagate_brand_change(string $oldName, string $newName, string $newLogo): void
+{
+    $vehicles = load_vehicles();
+    $changed = false;
+    foreach ($vehicles as &$v) {
+        if (mb_strtolower(trim($v['brand'] ?? '')) === mb_strtolower($oldName)) {
+            $v['brand'] = $newName;
+            if ($newLogo !== '') {
+                $v['logo'] = $newLogo;
+            }
+            $changed = true;
+        }
+    }
+    unset($v);
+    if ($changed) {
+        save_vehicles($vehicles);
+    }
 }
 
 // Marque -> logo connu, déduit des véhicules existants (pré-remplissage).

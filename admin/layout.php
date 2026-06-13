@@ -75,7 +75,7 @@ function admin_header(string $title = 'Administration', bool $withNav = true): v
     <nav class="nav">
       <?php
         $current = basename($_SERVER['PHP_SELF']);
-        $links = ['index.php' => 'Véhicules', 'edit.php' => 'Ajouter', 'password.php' => 'Mot de passe'];
+        $links = ['index.php' => 'Véhicules', 'edit.php' => 'Ajouter', 'brands.php' => 'Marques', 'password.php' => 'Mot de passe'];
         foreach ($links as $href => $label) {
             $active = ($current === $href) ? ' active' : '';
             echo '<a class="' . $active . '" href="' . $href . '">' . admin_e($label) . '</a>';
