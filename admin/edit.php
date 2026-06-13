@@ -54,7 +54,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if (empty($errors)) {
+            // id stable : conservé en modification, attribué à la création.
+            $id = $isEdit ? ($vehicles[$index]['id'] ?? next_vehicle_id($vehicles)) : next_vehicle_id($vehicles);
             $entry = [
+                'id'        => (int) $id,
                 'brand'     => $brand,
                 'model'     => $model,
                 'full_name' => $fullName,

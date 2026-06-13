@@ -5,6 +5,7 @@
 // =============================================================
 
 require_once __DIR__ . '/../data/brands.php';
+require_once __DIR__ . '/../data/selection.php';
 
 function vehicles_json_path(): string
 {
@@ -46,6 +47,71 @@ function vehicle_categories(): array
         'berline'  => 'Berline',
         'citadine' => 'Citadine',
     ];
+}
+
+// ----------------------------------------------------------------------------
+//  Identifiants des véhicules (id stable, pour la sélection)
+// ----------------------------------------------------------------------------
+
+// Prochain id disponible (max + 1).
+function next_vehicle_id(array $vehicles): int
+{
+    $max = 0;
+    foreach ($vehicles as $v) {
+        if (isset($v['id'])) {
+            $max = max($max, (int) $v['id']);
+        }
+    }
+    return $max + 1;
+}
+
+// S'assure que chaque véhicule possède un id stable. Persiste si nécessaire.
+// (auto-réparation : fonctionne quel que soit l'état du catalogue en ligne.)
+function ensure_vehicle_ids(): array
+{
+    $vehicles = load_vehicles();
+    $changed  = false;
+    $next     = next_vehicle_id($vehicles);
+    foreach ($vehicles as &$v) {
+        if (empty($v['id'])) {
+            $v['id'] = $next++;
+            $changed = true;
+        }
+    }
+    unset($v);
+    if ($changed) {
+        save_vehicles($vehicles);
+    }
+    return $vehicles;
+}
+
+// ----------------------------------------------------------------------------
+//  Sélection « Notre sélection » (data/selection.json)
+// ----------------------------------------------------------------------------
+
+function save_selection_ids(array $ids): bool
+{
+    $ids  = array_values(array_map('intval', $ids));
+    $path = selection_json_path();
+    $json = json_encode($ids, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    if ($json === false) {
+        return false;
+    }
+    $tmp = $path . '.tmp';
+    if (file_put_contents($tmp, $json, LOCK_EX) === false) {
+        return false;
+    }
+    return rename($tmp, $path);
+}
+
+// Retire un id de la sélection (ex : véhicule supprimé).
+function remove_from_selection(int $id): void
+{
+    $ids = load_selection_ids();
+    $new = array_values(array_filter($ids, static fn($x) => (int) $x !== $id));
+    if (count($new) !== count($ids)) {
+        save_selection_ids($new);
+    }
 }
 
 // ----------------------------------------------------------------------------

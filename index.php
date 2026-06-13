@@ -20,39 +20,16 @@ foreach ($vehicles as $v) {
 }
 
 // ===============================
-// Notre sélection (max 5 cartes)
+// Notre sélection
+// Véhicules choisis depuis l'admin (onglet « Notre sélection »).
 // ===============================
-$selectionOrder = [
-    'Mercedes GLE 2024 Full Option',
-    'VW Tiguan 2024 à 2025', // même texte que dans data/vehicles.php
-    'BMW Série 1 2025',
-    'Audi A1 2023',
-];
+require_once __DIR__ . '/data/selection.php';
+$selection = selected_vehicles($vehicles);
 
-$selection = [];
-if (!empty($vehiclesByCategory['suv'])) {
-    $usedIndexes = [];
-
-    // 1) On essaie de récupérer les modèles dans l’ordre voulu
-    foreach ($selectionOrder as $name) {
-        foreach ($vehiclesByCategory['suv'] as $idx => $v) {
-            if (!isset($v['full_name'])) continue;
-            if ($v['full_name'] === $name) {
-                $selection[]       = $v;
-                $usedIndexes[$idx] = true;
-                break;
-            }
-        }
-    }
-
-    // 2) On complète jusqu’à 5 cartes avec d’autres SUV
-    if (count($selection) < 5) {
-        foreach ($vehiclesByCategory['suv'] as $idx => $v) {
-            if (isset($usedIndexes[$idx])) continue;
-            $selection[] = $v;
-            if (count($selection) === 5) break;
-        }
-    }
+// Repli : si aucune sélection n'a été définie, on affiche quelques SUV par défaut
+// pour ne jamais laisser la section vide.
+if (empty($selection) && !empty($vehiclesByCategory['suv'])) {
+    $selection = array_slice($vehiclesByCategory['suv'], 0, 5);
 }
 
 

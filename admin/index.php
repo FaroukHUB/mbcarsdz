@@ -10,8 +10,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
         $idx = (int) ($_POST['index'] ?? -1);
         $vehicles = load_vehicles();
         if (isset($vehicles[$idx])) {
+            $deletedId = isset($vehicles[$idx]['id']) ? (int) $vehicles[$idx]['id'] : 0;
             array_splice($vehicles, $idx, 1);
             save_vehicles($vehicles);
+            if ($deletedId > 0) {
+                remove_from_selection($deletedId);
+            }
             $_SESSION['flash'] = "Véhicule supprimé.";
         }
     }
