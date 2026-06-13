@@ -100,7 +100,7 @@ include __DIR__ . '/../partials/header.php';
 
               <!-- Actions carte -->
               <div class="actions">
-                <a class="btn btn-call" href="tel:+213656697788">
+                <a class="btn btn-call" href="<?php echo site_primary_tel(); ?>">
                   Nous appeler
                 </a>
                 <button

@@ -10,6 +10,9 @@ if (!isset($pageTitle)) {
 // Liste dynamique des marques pour le menu (déduite du catalogue).
 require_once __DIR__ . '/../data/brands.php';
 $navBrands = mb_nav_brands();
+
+// Paramètres du site (coordonnées, réseaux) modifiables depuis l'admin.
+require_once __DIR__ . '/../data/settings.php';
 ?>
 <!doctype html>
 <html lang="fr">
@@ -51,6 +54,14 @@ $navBrands = mb_nav_brands();
 
 
 <body class="antialiased">
+
+<!-- Coordonnées du site exposées au JavaScript (app.js) -->
+<script>
+  window.SITE = <?php echo json_encode([
+      'whatsapp'  => preg_replace('/\D/', '', site_setting('whatsapp', '213656697788')),
+      'phoneMain' => preg_replace('/[^\d+]/', '', site_phones()[0] ?? '+213656697788'),
+  ], JSON_UNESCAPED_SLASHES); ?>;
+</script>
 
 <header class="site-header">
 
@@ -231,15 +242,14 @@ $navBrands = mb_nav_brands();
   <p class="mp-label">📞 Choisir un numéro</p>
 
   <select id="phoneSelect" class="phone-select">
-    <option value="+213656697788">+213 656 69 77 88</option>
-    <option value="+213560989543">+213 560 98 95 43</option>
-    <option value="+213560989483">+213 560 98 94 83</option>
-    <option value="+213560989541">+213 560 98 95 41</option>
+    <?php foreach (site_phones() as $phone): ?>
+      <option value="<?php echo htmlspecialchars(preg_replace('/[^\d+]/', '', $phone)); ?>"><?php echo htmlspecialchars($phone); ?></option>
+    <?php endforeach; ?>
   </select>
 
   <div class="contact-btns">
-    <a id="btnCall" href="tel:+213656697788" class="btn-call-mini">Appeler</a>
-    <a id="btnWa" href="https://wa.me/213656697788" class="btn-wa-mini">WhatsApp</a>
+    <a id="btnCall" href="<?php echo site_primary_tel(); ?>" class="btn-call-mini">Appeler</a>
+    <a id="btnWa" href="<?php echo htmlspecialchars(site_wa_url()); ?>" class="btn-wa-mini">WhatsApp</a>
   </div>
 </div>
 

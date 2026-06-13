@@ -6,6 +6,22 @@
 
 require_once __DIR__ . '/../data/brands.php';
 require_once __DIR__ . '/../data/selection.php';
+require_once __DIR__ . '/../data/settings.php';
+
+// Enregistre les paramètres du site (coordonnées, réseaux) dans settings.json.
+function save_settings(array $settings): bool
+{
+    $path = settings_json_path();
+    $json = json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if ($json === false) {
+        return false;
+    }
+    $tmp = $path . '.tmp';
+    if (file_put_contents($tmp, $json, LOCK_EX) === false) {
+        return false;
+    }
+    return rename($tmp, $path);
+}
 
 function vehicles_json_path(): string
 {

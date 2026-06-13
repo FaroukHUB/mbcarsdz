@@ -93,7 +93,7 @@ function render_vehicle_card(array $v): void
       </div>
 
       <div class="actions">
-        <a class="btn btn-call" href="tel:+213656697788" data-i18n="call">Nous appeler</a>
+        <a class="btn btn-call" href="<?php echo site_primary_tel(); ?>" data-i18n="call">Nous appeler</a>
         <!-- On ajoute la classe btn-ask pour que ton script modal s’applique correctement -->
         <button class="btn btn-gold btn-ask" data-ask-car="<?php echo $fullName; ?>">Faire une demande</button>
       </div>
@@ -317,10 +317,9 @@ require_once __DIR__ . '/config-lang.php';
 
   <footer class="steps-bottom">
     Besoin urgent ?
-    <a href="tel:+213656697788" class="steps-phone">+213&nbsp;656&nbsp;69&nbsp;77&nbsp;88</a>
-    <a href="tel:+213560989543" class="steps-phone">+213&nbsp;560&nbsp;98&nbsp;95&nbsp;43</a>
-    <a href="tel:+213560989541" class="steps-phone">+213&nbsp;560&nbsp;98&nbsp;95&nbsp;41</a>
-    <a href="tel:+213560989483" class="steps-phone">+213&nbsp;560&nbsp;98&nbsp;94&nbsp;83</a>
+    <?php foreach (site_phones() as $phone): ?>
+      <a href="<?php echo htmlspecialchars(site_tel($phone)); ?>" class="steps-phone"><?php echo htmlspecialchars($phone); ?></a>
+    <?php endforeach; ?>
   </footer>
 </section>
 
@@ -674,7 +673,7 @@ require_once __DIR__ . '/config-lang.php';
 </section>
 
 
-<a href="https://wa.me/213656697788" class="whatsapp-float" target="_blank" aria-label="WhatsApp">
+<a href="<?php echo htmlspecialchars(site_wa_url()); ?>" class="whatsapp-float" target="_blank" aria-label="WhatsApp">
   <svg viewBox="0 0 32 32" class="wa-icon"><path fill="currentColor" d="M16 .5C7.3.5.2 7.6.2 16.3c0 2.9.8 5.7 2.3 8.2L.5 31.5l7.2-2c2.4 1.3 5.1 2 8 2h.1C24.7 31.5 31.8 24.4 31.8 15.7 31.8 7 24.7 0 16 .5zm9.4 22.5c-.4 1.1-2.1 2-3 2.1-.8.1-1.8.1-2.9-.2-1.7-.5-3.9-1.2-6.2-3.4-2.3-2.1-3.8-4.7-4.3-5.5-.4-.8-1-2.4-.1-3.5.5-.7 1.5-2.4 2.5-2.4.6 0 .9 0 1.3.1.3.1.6.1.8.6.3.7 1.1 2.4 1.2 2.6.1.2.1.5 0 .7-.2.4-.3.6-.6.9-.3.3-.6.6-.2 1.2.4.6 1.8 3 4.3 4.9 3 2.2 3.6 1.8 4.3 1.7.7-.1 1.7-.7 2.1-1.3.3-.6.9-.7 1.5-.5.6.2 3.8 1.9 3.8 1.9.5.2.8.4.9.7.2.4 0 1.5-.3 2.1z"/></svg>
 </a>
 

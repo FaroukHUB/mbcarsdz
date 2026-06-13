@@ -105,7 +105,7 @@ include __DIR__ . '/../partials/header.php';
               </div>
 
               <div class="actions">
-                <a class="btn btn-call" href="tel:+213656697788">Nous appeler</a>
+                <a class="btn btn-call" href="<?php echo site_primary_tel(); ?>">Nous appeler</a>
                 <button class="btn btn-gold btn-ask" type="button"
                         data-ask-car="<?php echo htmlspecialchars($fullName); ?>">
                   Faire une demande

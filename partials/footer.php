@@ -1,5 +1,6 @@
 <?php
 // footer.php
+require_once __DIR__ . '/../data/settings.php';
 ?>
 
 <!-- Barre dorée de séparation -->
@@ -21,17 +22,16 @@
     <div class="footer-col footer-centered-block">
       <h4>Coordonnées</h4>
       <ul class="footer-list">
-        <li>📍 Rouiba, Alger</li>
+        <li>📍 <?php echo htmlspecialchars(site_setting('address')); ?></li>
         <li>
-          📧 <a href="mailto:bmcars.dz1982@gmail.com">contact@mbcarsdzrouiba.com</a>
+          📧 <a href="mailto:<?php echo htmlspecialchars(site_setting('email')); ?>"><?php echo htmlspecialchars(site_setting('email')); ?></a>
         </li>
       </ul>
 
       <div class="footer-phones">
-        <a href="tel:+213656697788" class="phone-badge">+213 656 69 77 88</a>
-        <a href="tel:+213560989543" class="phone-badge">+213 560 98 95 43</a>
-        <a href="tel:+213560989483" class="phone-badge">+213 560 98 94 83</a>
-        <a href="tel:+213560989541" class="phone-badge">+213 560 98 95 41</a>
+        <?php foreach (site_phones() as $phone): ?>
+          <a href="<?php echo htmlspecialchars(site_tel($phone)); ?>" class="phone-badge"><?php echo htmlspecialchars($phone); ?></a>
+        <?php endforeach; ?>
       </div>
     </div>
 
@@ -63,31 +63,24 @@
     <div class="footer-col footer-centered-block">
       <h4>Réseaux</h4>
       <ul class="footer-social">
-        <li>
-          <a href="https://www.facebook.com/MBcarsdzrouiba" target="_blank" aria-label="Facebook">
-            <img src="<?php echo $base; ?>icons/facebook.svg" alt="Facebook" class="social-icon">
-          </a>
-        </li>
-        <li>
-          <a href="https://www.instagram.com/mbcarsdzrouiba" target="_blank" aria-label="Instagram">
-            <img src="<?php echo $base; ?>icons/instagram.svg" alt="Instagram" class="social-icon">
-          </a>
-        </li>
-        <li>
-          <a href="https://www.snapchat.com/add/MBcarsdzrouiba" target="_blank" aria-label="Snapchat">
-            <img src="<?php echo $base; ?>icons/snapchat.svg" alt="Snapchat" class="social-icon">
-          </a>
-        </li>
-        <li>
-          <a href="https://www.tiktok.com/@mb.carsdzrouiba" target="_blank" aria-label="TikTok">
-            <img src="<?php echo $base; ?>icons/tiktok.svg" alt="TikTok" class="social-icon">
-          </a>
-        </li>
-        <li>
-          <a href="https://twitter.com/MBcarsdzrouiba" target="_blank" aria-label="Twitter / X">
-            <img src="<?php echo $base; ?>icons/twitter.svg" alt="Twitter / X" class="social-icon">
-          </a>
-        </li>
+        <?php
+          $socials = [
+              'facebook'  => ['Facebook', 'facebook.svg'],
+              'instagram' => ['Instagram', 'instagram.svg'],
+              'snapchat'  => ['Snapchat', 'snapchat.svg'],
+              'tiktok'    => ['TikTok', 'tiktok.svg'],
+              'twitter'   => ['Twitter / X', 'twitter.svg'],
+          ];
+          foreach ($socials as $key => [$label, $icon]):
+            $url = site_setting($key);
+            if ($url === '') continue;
+        ?>
+          <li>
+            <a href="<?php echo htmlspecialchars($url); ?>" target="_blank" rel="noopener" aria-label="<?php echo htmlspecialchars($label); ?>">
+              <img src="<?php echo $base; ?>icons/<?php echo $icon; ?>" alt="<?php echo htmlspecialchars($label); ?>" class="social-icon">
+            </a>
+          </li>
+        <?php endforeach; ?>
       </ul>
     </div>
 
@@ -104,7 +97,7 @@
 
 
 <!-- WhatsApp flottant -->
-<a href="https://wa.me/213656697788" class="whatsapp-float" target="_blank" aria-label="WhatsApp">
+<a href="<?php echo htmlspecialchars(site_wa_url()); ?>" class="whatsapp-float" target="_blank" aria-label="WhatsApp">
   <svg viewBox="0 0 32 32" class="wa-icon">
     <path fill="currentColor" d="M16 .5C7.3.5.2 7.6.2 16.3c0 2.9.8 5.7 2.3 8.2L.5 31.5l7.2-2c2.4 1.3 5.1 2 8 2h.1C24.7 31.5 31.8 24.4 31.8 15.7 31.8 7 24.7 0 16 .5zm9.4 22.5c-.4 1.1-2.1 2-3 2.1-.8.1-1.8.1-2.9-.2-1.7-.5-3.9-1.2-6.2-3.4-2.3-2.1-3.8-4.7-4.3-5.5-.4-.8-1-2.4-.1-3.5.5-.7 1.5-2.4 2.5-2.4.6 0 .9 0 1.3.1.3.1.6.1.8.6.3.7 1.1 2.4 1.2 2.6.1.2.1.5 0 .7-.2.4-.3.6-.6.9-.3.3-.6.6-.2 1.2.4.6 1.8 3 4.3 4.9 3 2.2 3.6 1.8 4.3 1.7.7-.1 1.7-.7 2.1-1.3.3-.6.9-.7 1.5-.5.6.2 3.8 1.9 3.8 1.9.5.2.8.4.9.7.2.4 0 1.5-.3 2.1z"/>
   </svg>
@@ -320,7 +313,8 @@
     const msg = encodeURIComponent(
       `Bonjour, je souhaite louer: ${carTitle || ''}\n\nNom: \nDates: du … au …\nTéléphone: `
     );
-    waLink.href = `https://wa.me/213656697788?text=${msg}`;
+    const waNum = (window.SITE && window.SITE.whatsapp) || '213656697788';
+    waLink.href = `https://wa.me/${waNum}?text=${msg}`;
   }
 
   function openModal(carTitle) {

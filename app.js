@@ -59,7 +59,7 @@ const initializeHeroSlider = () => {
 (() => {
   const form = document.getElementById("airportForm");
   const wa = document.getElementById('waLink');
-  const to = '+213656697788';
+  const to = (window.SITE && window.SITE.phoneMain) || '+213656697788';
   const encode = s => encodeURIComponent(s || '');
 
   const timeSel = document.getElementById("airportTime") || form?.querySelector('select[name="time"]');
@@ -367,7 +367,8 @@ Du: ${fd.get('start') || '-'} au ${fd.get('end') || '-'}
 Nom: ${fd.get('name') || '-'}
 Tél: ${fd.get('phone') || '-'}
 Message: ${fd.get('message') || fd.get('msg') || '-'}`;
-              window.open('https://wa.me/213656697788?text=' + encodeURIComponent(msg), '_blank');
+              var waNum = (window.SITE && window.SITE.whatsapp) || '213656697788';
+              window.open('https://wa.me/' + waNum + '?text=' + encodeURIComponent(msg), '_blank');
               modalAsk.setAttribute('aria-hidden','true');
               modalForm.reset();
             } else if (res === 'OK') {

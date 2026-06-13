@@ -89,7 +89,7 @@ include __DIR__ . '/partials/header.php';
               <div class="actions">
                 <a
                   class="btn btn-call"
-                  href="tel:+213656697788"
+                  href="<?php echo site_primary_tel(); ?>"
                   data-i18n="call"
                 >
                   Nous appeler

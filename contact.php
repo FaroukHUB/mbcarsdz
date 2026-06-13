@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                        . "Message : $message";
             $waLink = 'https://wa.me/' . WHATSAPP_NUMBER . '?text=' . rawurlencode($waMessage);
         } else {
-            $to = "contact@mbcarsdzrouiba.com";
+            $to = site_setting('email', 'contact@mbcarsdzrouiba.com');
             $subject = "📩 Nouveau message depuis MB CARS DZ";
 
             $body  = "Nom : $nom\n";
