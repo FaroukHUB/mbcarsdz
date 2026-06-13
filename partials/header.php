@@ -6,6 +6,10 @@ if (!isset($base)) {
 if (!isset($pageTitle)) {
     $pageTitle = 'MB CARS DZ — Location de véhicules';
 }
+
+// Liste dynamique des marques pour le menu (déduite du catalogue).
+require_once __DIR__ . '/../data/brands.php';
+$navBrands = mb_nav_brands();
 ?>
 <!doctype html>
 <html lang="fr">
@@ -157,19 +161,9 @@ if (!isset($pageTitle)) {
             <span class="nav-arrow-down"></span>
           </a>
           <ul class="nav-sub nav-sub-brands">
-            <li><a href="<?php echo $base; ?>marques/audi.php">Audi</a></li>
-            <li><a href="<?php echo $base; ?>marques/bmw.php">BMW</a></li>
-            <li><a href="<?php echo $base; ?>marques/dacia.php">Dacia</a></li>
-            <li><a href="<?php echo $base; ?>marques/fiat.php">Fiat</a></li>
-            <li><a href="<?php echo $base; ?>marques/hyundai.php">Hyundai</a></li>
-            <li><a href="<?php echo $base; ?>marques/mercedes.php">Mercedes</a></li>
-            <li><a href="<?php echo $base; ?>marques/peugeot.php">Peugeot</a></li>
-            <li><a href="<?php echo $base; ?>marques/porsche.php">Porsche</a></li>
-            <li><a href="<?php echo $base; ?>marques/renault.php">Renault</a></li>
-            <li><a href="<?php echo $base; ?>marques/seat.php">Seat</a></li>
-            <li><a href="<?php echo $base; ?>marques/skoda.php">Škoda</a></li>
-            <li><a href="<?php echo $base; ?>marques/suzuki.php">Suzuki</a></li>
-            <li><a href="<?php echo $base; ?>marques/volkswagen.php">Volkswagen</a></li>
+            <?php foreach ($navBrands as $b): ?>
+              <li><a href="<?php echo $base; ?>marques/marque.php?b=<?php echo urlencode($b['name']); ?>"><?php echo htmlspecialchars($b['label']); ?></a></li>
+            <?php endforeach; ?>
           </ul>
         </li>
 
@@ -226,13 +220,9 @@ if (!isset($pageTitle)) {
             <span class="nav-arrow-down"></span>
           </a>
           <ul class="nav-sub">
-            <li><a href="<?php echo $base; ?>marques/audi.php">Audi</a></li>
-            <li><a href="<?php echo $base; ?>marques/bmw.php">BMW</a></li>
-            <li><a href="<?php echo $base; ?>marques/dacia.php">Dacia</a></li>
-            <li><a href="<?php echo $base; ?>marques/fiat.php">Fiat</a></li>
-            <li><a href="<?php echo $base; ?>marques/mercedes.php">Mercedes</a></li>
-            <li><a href="<?php echo $base; ?>marques/renault.php">Renault</a></li>
-            <!-- tu peux compléter ici si tu veux toutes les marques -->
+            <?php foreach ($navBrands as $b): ?>
+              <li><a href="<?php echo $base; ?>marques/marque.php?b=<?php echo urlencode($b['name']); ?>"><?php echo htmlspecialchars($b['label']); ?></a></li>
+            <?php endforeach; ?>
           </ul>
         </li>
       </ul>

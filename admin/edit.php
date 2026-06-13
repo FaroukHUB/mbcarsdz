@@ -36,7 +36,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($price === '')    $errors[] = "Le prix est obligatoire.";
         if (!array_key_exists($category, $cats)) $errors[] = "La catégorie est invalide.";
 
-        // Logo : si vide mais marque connue, on reprend le logo de la marque.
+        // Logo de la marque téléversé (utile pour une NOUVELLE marque).
+        try {
+            $uploadedLogo = handle_image_upload('logo_file');
+            if ($uploadedLogo !== null) {
+                $logo = $uploadedLogo;
+            }
+        } catch (Throwable $e) {
+            $errors[] = $e->getMessage();
+        }
+
+        // Si toujours pas de logo mais la marque est déjà connue, on reprend le sien.
         if ($logo === '' && isset($logos[$brand])) {
             $logo = $logos[$brand];
         }
@@ -136,8 +146,17 @@ admin_header($isEdit ? 'Modifier un véhicule' : 'Ajouter un véhicule');
         </select>
       </div>
       <div class="field">
-        <label>Logo de la marque <span class="muted">(rempli automatiquement)</span></label>
+        <label>Logo de la marque <span class="muted">(auto si marque connue)</span></label>
         <input type="text" name="logo" id="logo" value="<?= admin_e($v['logo'] ?? '') ?>" placeholder="Ex : assets/vw.png">
+        <div style="margin-top:10px;">
+          <label class="muted">Nouveau logo — uniquement pour une nouvelle marque :</label>
+          <input type="file" name="logo_file" accept=".png,.svg,.jpg,.jpeg,.webp">
+        </div>
+        <?php if (!empty($v['logo'])): ?>
+          <div class="preview" style="margin-top:8px;">
+            <img src="../<?= admin_e($v['logo']) ?>" alt="" style="max-width:90px; background:#fff; padding:4px; border-radius:6px;">
+          </div>
+        <?php endif; ?>
       </div>
     </div>
 

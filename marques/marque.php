@@ -1,116 +1,138 @@
 <?php
-// marque.php
+// =============================================================
+//  PAGE MARQUE GÉNÉRIQUE
+//  Affiche les véhicules d'une marque passée en paramètre :
+//      marques/marque.php?b=Audi
+//  Fonctionne pour TOUTE marque (y compris les nouvelles
+//  ajoutées depuis l'admin) — aucun fichier à créer.
+// =============================================================
 
-require __DIR__ . '/data/vehicles.php';
+$base = '../'; // remonte à la racine (assets, styles, index, etc.)
 
-// Priorité : variable locale $brand (fichier audi.php, bmw.php, etc.)
-if (!isset($brand)) {
-    $brand = $_GET['brand'] ?? '';
+require __DIR__ . '/../data/vehicles.php';
+require_once __DIR__ . '/../data/brands.php';
+
+// Marque demandée
+$brand = trim($_GET['b'] ?? $_GET['brand'] ?? '');
+
+// Libellé affiché (joli nom si connu)
+$brandLabel = $brand;
+foreach (mb_nav_brands() as $b) {
+    if (mb_strtolower($b['name']) === mb_strtolower($brand)) {
+        $brandLabel = $b['label'];
+        break;
+    }
 }
 
-$brand = trim($brand);
-if ($brand === '') {
-    $brand = 'Audi'; // fallback
-}
+$pageTitle = ($brand !== '' ? 'Location ' . $brandLabel : 'Marque') . ' — MB CARS DZ';
 
-$filtered = array_values(array_filter($vehicles, function($v) use ($brand) {
-    return mb_strtolower($v['brand']) === mb_strtolower($brand);
-}));
+// Filtre les véhicules de cette marque (insensible à la casse)
+$brandVehicles = array_filter($vehicles, function ($v) use ($brand) {
+    return isset($v['brand']) && mb_strtolower($v['brand']) === mb_strtolower($brand);
+});
+
+include __DIR__ . '/../partials/header.php';
 ?>
-<!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <title>Location <?= htmlspecialchars($brand) ?> – MB Cars DZ</title>
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
 
-  <?php include 'header.php'; ?>
+<main class="wrap brand-page">
 
-  <main class="wrap brand-page" style="padding-top:32px;padding-bottom:40px;">
+  <section class="brand-header">
+    <p class="brand-kicker">Marque</p>
+    <h1 class="brand-title"><?php echo htmlspecialchars($brandLabel); ?></h1>
+    <div class="brand-bar"><span></span></div>
+  </section>
 
-    <div class="back-home">
-      <a href="https://mbcarsdz.mon-agenceweb.fr/" class="btn-back">← Retour à l'accueil</a>
-    </div>
+  <section class="vehicles marque-vehicles">
+    <div class="veh-row no-slider">
+      <div class="brand-cards">
 
-    <header style="margin-bottom:24px;">
-      <p class="sec-kicker">Location de véhicules</p>
-      <h1 class="sec-title auto-effect">
-        Nos véhicules <?= htmlspecialchars($brand) ?>
-      </h1>
-    </header>
+        <?php if (!empty($brandVehicles)): ?>
+          <?php foreach ($brandVehicles as $veh): ?>
+            <?php
+              $fullName = $veh['full_name'] ?? (($veh['brand'] ?? '') . ' ' . ($veh['model'] ?? ''));
+              $price    = $veh['price'] ?? '';
+              $image    = $veh['image'] ?? '';
+              $logo     = $veh['logo']  ?? '';
 
-    <?php if (empty($filtered)): ?>
-      <p>Aucun véhicule <?= htmlspecialchars($brand) ?> n’est disponible pour le moment.</p>
-    <?php else: ?>
+              // Note "photo non contractuelle" si le modèle contient un intervalle d'années
+              $isNonContractuelle = (
+                  isset($veh['model'])
+                  && preg_match('/\d{4}\s*à\s*\d{4}/u', $veh['model'])
+              );
+            ?>
 
-      <section class="veh-row no-slider" style="gap:18px;flex-wrap:wrap;">
-        <div class="cards-track brand-cards">
-          <?php foreach ($filtered as $car): ?>
-            <article class="card-veh" data-title="<?= htmlspecialchars($car['full_name']) ?>">
+            <article class="card-veh" data-title="<?php echo htmlspecialchars($fullName); ?>">
 
               <div class="head">
-                <img class="brand-logo"
-                     src="<?= htmlspecialchars($car['logo']) ?>"
-                     alt="<?= htmlspecialchars($car['brand']) ?> logo"
-                     loading="lazy">
+                <?php if (!empty($logo)): ?>
+                  <img class="brand-logo"
+                       src="<?php echo $base . htmlspecialchars($logo); ?>"
+                       alt="<?php echo htmlspecialchars($veh['brand'] ?? ''); ?>"
+                       loading="lazy">
+                <?php endif; ?>
                 <h4 class="model">
-                  <span><?= htmlspecialchars($car['brand']) ?></span>
-                  <?= htmlspecialchars($car['model']) ?>
+                  <span><?php echo htmlspecialchars($veh['brand'] ?? ''); ?></span>
+                  <?php echo htmlspecialchars($veh['model'] ?? ''); ?>
                 </h4>
               </div>
 
-              <!-- PHOTO -->
-              <img class="photo"
-                   src="<?= htmlspecialchars($car['image']) ?>"
-                   alt="<?= htmlspecialchars($car['full_name']) ?>"
-                   loading="lazy">
+              <?php if (!empty($image)): ?>
+                <img class="photo" loading="lazy"
+                     src="<?php echo $base . htmlspecialchars($image); ?>"
+                     alt="<?php echo htmlspecialchars($fullName); ?>">
+              <?php endif; ?>
 
-              <?php
-              // ✅ Si le modèle contient deux années (ex: "2021 à 2023") → mention
-              $isNonContractuelle =
-                  isset($car['model'])
-                  && preg_match('/\d{4}.*à.*\d{4}/u', $car['model']);
-
-              if ($isNonContractuelle): ?>
-                <p class="card-note">
-                  Photo non contractuelle&nbsp;: plusieurs modèles existent selon les années et finitions.
+              <?php if ($isNonContractuelle): ?>
+                <p class="card-note" style="text-align:center; font-size:0.82rem; margin:6px 0 0; color:#999;">
+                  Photo non contractuelle : plusieurs modèles selon les années.
                 </p>
               <?php endif; ?>
 
+              <a href="<?php echo $base; ?>conditions.php" class="btn-conditions">
+                Voir nos conditions
+              </a>
+
               <div class="body">
                 <div class="price">
-                  <?= htmlspecialchars($car['price']) ?>
+                  <?php echo htmlspecialchars($price); ?>
                   <small>Prix / jour</small>
                 </div>
                 <div class="badges">
                   <span class="pill">✅ Assurance incluse</span>
-                  <span class="pill">🚗 Livraison offerte</span>
+                  <span class="pill">✈️ Livraison offerte à l’aéroport d’Alger</span>
                   <span class="pill">⤵️ Prix dégressif selon la durée</span>
                 </div>
               </div>
 
               <div class="actions">
-                <a class="btn btn-call" href="tel:+213656697788" data-i18n="call">Nous appeler</a>
-                <button class="btn btn-gold"
-                        data-ask-car="<?= htmlspecialchars($car['full_name']) ?>">
+                <a class="btn btn-call" href="tel:+213656697788">Nous appeler</a>
+                <button class="btn btn-gold btn-ask" type="button"
+                        data-ask-car="<?php echo htmlspecialchars($fullName); ?>">
                   Faire une demande
                 </button>
               </div>
 
             </article>
           <?php endforeach; ?>
-        </div>
-      </section>
 
-    <?php endif; ?>
+        <?php else: ?>
+          <p style="color:#fff; text-align:center; margin:20px 0;">
+            Aucun véhicule <?php echo htmlspecialchars($brandLabel); ?> n’est disponible pour l’instant.
+          </p>
+        <?php endif; ?>
 
-  </main>
+      </div>
+    </div>
 
-  <?php include 'footer.php'; ?>
+    <div class="back-bar">
+      <a href="<?php echo $base; ?>index.php" class="btn-gold-rect btn-back-home">
+        ← Retour à l’accueil
+      </a>
+    </div>
 
-  <script src="<?php echo $base; ?>app.js" defer></script>
-</body>
-</html>
+    <script src="<?php echo $base; ?>app.js" defer></script>
+  </section>
+</main>
+
+<?php
+include __DIR__ . '/../partials/footer.php';
