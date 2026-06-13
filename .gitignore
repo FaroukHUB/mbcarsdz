@@ -1,0 +1,19 @@
+# Sauvegardes / archives
+*.zip
+.well-known.zip
+
+# Fichiers techniques cPanel / SSL
+.well-known/
+
+# Logs
+*.log
+logs/
+error_log
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Caches
+tmp/
+cache/
