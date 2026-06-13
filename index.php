@@ -32,6 +32,15 @@ if (empty($selection) && !empty($vehiclesByCategory['suv'])) {
     $selection = array_slice($vehiclesByCategory['suv'], 0, 5);
 }
 
+// Sections par catégorie de l'accueil (choisies/ordonnées depuis l'admin).
+// Repli automatique sur quelques véhicules de la catégorie si rien n'est défini.
+require_once __DIR__ . '/data/sections.php';
+$homeRows = [];
+foreach (['suv', 'berline', 'citadine'] as $cat) {
+    $chosen = section_vehicles($vehicles, $cat);
+    $homeRows[$cat] = !empty($chosen) ? $chosen : array_slice($vehiclesByCategory[$cat], 0, 5);
+}
+
 
 
 // Fonction d’affichage d’une carte véhicule en gardant EXACTEMENT le design
@@ -192,11 +201,9 @@ require_once __DIR__ . '/config-lang.php';
     <div class="veh-row" id="row-4">
       <button class="nav-arrow left" aria-label="Précédent">‹</button>
       <div class="cards-track">
-        <?php if (!empty($vehiclesByCategory['suv'])): ?>
-          <?php foreach (array_slice($vehiclesByCategory['suv'], 0, 5) as $v): ?>
-            <?php render_vehicle_card($v); ?>
-          <?php endforeach; ?>
-        <?php endif; ?>
+        <?php foreach ($homeRows['suv'] as $v): ?>
+          <?php render_vehicle_card($v); ?>
+        <?php endforeach; ?>
       </div>
       <button class="nav-arrow right" aria-label="Suivant">›</button>
     </div>
@@ -220,11 +227,9 @@ require_once __DIR__ . '/config-lang.php';
     <div class="veh-row" id="row-3">
       <button class="nav-arrow left" aria-label="Précédent">‹</button>
       <div class="cards-track">
-        <?php if (!empty($vehiclesByCategory['berline'])): ?>
-          <?php foreach (array_slice($vehiclesByCategory['berline'], 0, 5) as $v): ?>
-            <?php render_vehicle_card($v); ?>
-          <?php endforeach; ?>
-        <?php endif; ?>
+        <?php foreach ($homeRows['berline'] as $v): ?>
+          <?php render_vehicle_card($v); ?>
+        <?php endforeach; ?>
       </div>
       <button class="nav-arrow right" aria-label="Suivant">›</button>
     </div>
@@ -248,11 +253,9 @@ require_once __DIR__ . '/config-lang.php';
     <div class="veh-row" id="row-2">
       <button class="nav-arrow left" aria-label="Précédent">‹</button>
       <div class="cards-track">
-        <?php if (!empty($vehiclesByCategory['citadine'])): ?>
-          <?php foreach (array_slice($vehiclesByCategory['citadine'], 0, 5) as $v): ?>
-            <?php render_vehicle_card($v); ?>
-          <?php endforeach; ?>
-        <?php endif; ?>
+        <?php foreach ($homeRows['citadine'] as $v): ?>
+          <?php render_vehicle_card($v); ?>
+        <?php endforeach; ?>
       </div>
       <button class="nav-arrow right" aria-label="Suivant">›</button>
     </div>

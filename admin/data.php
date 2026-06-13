@@ -7,6 +7,24 @@
 require_once __DIR__ . '/../data/brands.php';
 require_once __DIR__ . '/../data/selection.php';
 require_once __DIR__ . '/../data/settings.php';
+require_once __DIR__ . '/../data/sections.php';
+
+// Enregistre la liste ordonnée d'une section d'accueil (suv/berline/citadine).
+function save_section_ids(string $category, array $ids): bool
+{
+    $sections = load_sections();
+    $sections[$category] = array_values(array_map('intval', $ids));
+    $path = sections_json_path();
+    $json = json_encode($sections, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    if ($json === false) {
+        return false;
+    }
+    $tmp = $path . '.tmp';
+    if (file_put_contents($tmp, $json, LOCK_EX) === false) {
+        return false;
+    }
+    return rename($tmp, $path);
+}
 
 // Enregistre les paramètres du site (coordonnées, réseaux) dans settings.json.
 function save_settings(array $settings): bool
