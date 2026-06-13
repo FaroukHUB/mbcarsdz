@@ -1,0 +1,10 @@
+# Empêche l'accès direct au fichier d'identifiants depuis le web.
+<Files "admin-credentials.php">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</Files>

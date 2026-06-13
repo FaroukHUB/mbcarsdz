@@ -1,0 +1,118 @@
+<?php
+// =============================================================
+//  Accès aux données véhicules (data/vehicles.json)
+// =============================================================
+
+function vehicles_json_path(): string
+{
+    return __DIR__ . '/../data/vehicles.json';
+}
+
+function load_vehicles(): array
+{
+    $path = vehicles_json_path();
+    if (!is_file($path)) {
+        return [];
+    }
+    $data = json_decode((string) file_get_contents($path), true);
+    return is_array($data) ? $data : [];
+}
+
+function save_vehicles(array $vehicles): bool
+{
+    $path = vehicles_json_path();
+    $json = json_encode(
+        array_values($vehicles),
+        JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+    );
+    if ($json === false) {
+        return false;
+    }
+    // Écriture atomique : on écrit dans un fichier temporaire puis on remplace.
+    $tmp = $path . '.tmp';
+    if (file_put_contents($tmp, $json, LOCK_EX) === false) {
+        return false;
+    }
+    return rename($tmp, $path);
+}
+
+function vehicle_categories(): array
+{
+    return [
+        'suv'      => 'SUV',
+        'berline'  => 'Berline',
+        'citadine' => 'Citadine',
+    ];
+}
+
+// Marque -> logo connu, déduit des véhicules existants (pré-remplissage).
+function brand_logos(): array
+{
+    $map = [];
+    foreach (load_vehicles() as $v) {
+        $b = trim($v['brand'] ?? '');
+        if ($b !== '' && !isset($map[$b]) && !empty($v['logo'])) {
+            $map[$b] = $v['logo'];
+        }
+    }
+    ksort($map);
+    return $map;
+}
+
+// Liste des marques connues (triées).
+function known_brands(): array
+{
+    $brands = [];
+    foreach (load_vehicles() as $v) {
+        $b = trim($v['brand'] ?? '');
+        if ($b !== '') {
+            $brands[$b] = true;
+        }
+    }
+    $brands = array_keys($brands);
+    sort($brands, SORT_NATURAL | SORT_FLAG_CASE);
+    return $brands;
+}
+
+// Gestion de l'upload d'une image vers /assets. Renvoie le chemin relatif
+// (ex: "assets/ma-voiture.webp") ou null si aucun fichier n'a été envoyé.
+function handle_image_upload(string $field): ?string
+{
+    if (empty($_FILES[$field]) || ($_FILES[$field]['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+
+    $f = $_FILES[$field];
+    if ($f['error'] !== UPLOAD_ERR_OK) {
+        throw new RuntimeException("Erreur lors de l'envoi de l'image.");
+    }
+    if ($f['size'] > 8 * 1024 * 1024) {
+        throw new RuntimeException("Image trop lourde (8 Mo maximum).");
+    }
+
+    $allowed = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'];
+    $ext = strtolower(pathinfo($f['name'], PATHINFO_EXTENSION));
+    if (!in_array($ext, $allowed, true)) {
+        throw new RuntimeException("Format non autorisé. Formats acceptés : " . implode(', ', $allowed) . ".");
+    }
+
+    $base = preg_replace('/[^a-zA-Z0-9_-]/', '-', pathinfo($f['name'], PATHINFO_FILENAME));
+    $base = trim((string) $base, '-');
+    if ($base === '') {
+        $base = 'vehicule';
+    }
+
+    $assetsDir = __DIR__ . '/../assets';
+    $filename  = $base . '.' . $ext;
+    $i = 1;
+    while (file_exists($assetsDir . '/' . $filename)) {
+        $filename = $base . '-' . $i . '.' . $ext;
+        $i++;
+    }
+
+    if (!move_uploaded_file($f['tmp_name'], $assetsDir . '/' . $filename)) {
+        throw new RuntimeException("Impossible d'enregistrer l'image sur le serveur.");
+    }
+
+    return 'assets/' . $filename;
+}

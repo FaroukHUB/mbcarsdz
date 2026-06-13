@@ -1,0 +1,9 @@
+# Empêche l'accès direct aux fichiers de données depuis le web.
+# (le site lit ces fichiers en interne via PHP, pas besoin d'accès HTTP direct)
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>
