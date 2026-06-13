@@ -1,4 +1,13 @@
 <?php
+require_once __DIR__ . '/config.php';
+
+// Envoi des emails désactivé : on ne traite plus les demandes par mail.
+// On renvoie "WHATSAPP" pour que le front-end bascule le client sur WhatsApp.
+if (!EMAILS_ENABLED) {
+  echo "WHATSAPP";
+  exit;
+}
+
 // -------- CONFIG --------
 $TO = "contact@mbcarsdzrouiba.com";
 $SITE = "MB CARS DZ";

@@ -104,7 +104,12 @@ Message: ${data.get('msg') || '-'}`;
     fetch("send.php", { method: "POST", body: fd })
       .then(r => r.text())
       .then(t => {
-        if (t.trim() === "OK") {
+        const res = t.trim();
+        if (res === "WHATSAPP") {
+          // Emails désactivés : on bascule le client sur WhatsApp.
+          buildWa();
+          window.open(wa.href, "_blank");
+        } else if (res === "OK") {
           alert("Demande envoyée ✅");
           form.reset();
           buildWa();
@@ -352,10 +357,23 @@ document.addEventListener("DOMContentLoaded", () => {
         fetch('send.php', { method:'POST', body:fd })
           .then(r => r.text())
           .then(t => {
-            if (t.trim()==='OK') { 
-              alert('Demande envoyée ✅'); 
-              modalAsk.setAttribute('aria-hidden','true'); 
-              modalForm.reset(); 
+            const res = t.trim();
+            if (res === 'WHATSAPP') {
+              // Emails désactivés : on bascule le client sur WhatsApp.
+              const msg =
+`Bonjour, je souhaite réserver un véhicule.
+Véhicule: ${fd.get('vehicle') || fd.get('car') || '-'}
+Du: ${fd.get('start') || '-'} au ${fd.get('end') || '-'}
+Nom: ${fd.get('name') || '-'}
+Tél: ${fd.get('phone') || '-'}
+Message: ${fd.get('message') || fd.get('msg') || '-'}`;
+              window.open('https://wa.me/213656697788?text=' + encodeURIComponent(msg), '_blank');
+              modalAsk.setAttribute('aria-hidden','true');
+              modalForm.reset();
+            } else if (res === 'OK') {
+              alert('Demande envoyée ✅');
+              modalAsk.setAttribute('aria-hidden','true');
+              modalForm.reset();
             } else { alert('Erreur d’envoi ❌'); }
           })
           .catch(()=> alert('Erreur réseau ❌'));

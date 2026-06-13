@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/config.php';
 // Mets ici EXACTEMENT la même chose que sur ta page SUV
 // Exemple si ta page SUV commence comme ça :
 // $base = './'; 
@@ -14,6 +15,7 @@ include __DIR__ . '/partials/header.php';
 // --------- LOGIQUE FORMULAIRE ---------
 $success = false;
 $errors = [];
+$waLink = '';
 
 $nom = '';
 $prenom = '';
@@ -39,24 +41,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($message === '')   $errors[] = "Le message est obligatoire.";
 
     if (empty($errors)) {
-        $to = "contact@mbcarsdzrouiba.com";
-        $subject = "📩 Nouveau message depuis MB CARS DZ";
-
-        $body  = "Nom : $nom\n";
-        $body .= "Prénom : $prenom\n";
-        $body .= "Email : $email\n";
-        $body .= "Téléphone : $telephone\n\n";
-        $body .= "Message :\n$message\n";
-
-        $headers  = "From: no-reply@mbcarsdz.com\r\n";
-        $headers .= "Reply-To: $email\r\n";
-        $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
-
-        if (mail($to, $subject, $body, $headers)) {
-            $success = true;
-            $nom = $prenom = $email = $telephone = $message = '';
+        if (!EMAILS_ENABLED) {
+            // Envoi des emails désactivé : on invite le client à passer par WhatsApp.
+            $waMessage = "Bonjour, je vous contacte depuis votre site MB CARS DZ.\n"
+                       . "Nom : $nom $prenom\n"
+                       . "Téléphone : $telephone\n"
+                       . "Email : $email\n"
+                       . "Message : $message";
+            $waLink = 'https://wa.me/' . WHATSAPP_NUMBER . '?text=' . rawurlencode($waMessage);
         } else {
-            $errors[] = "Erreur lors de l'envoi du message. Réessayez plus tard.";
+            $to = "contact@mbcarsdzrouiba.com";
+            $subject = "📩 Nouveau message depuis MB CARS DZ";
+
+            $body  = "Nom : $nom\n";
+            $body .= "Prénom : $prenom\n";
+            $body .= "Email : $email\n";
+            $body .= "Téléphone : $telephone\n\n";
+            $body .= "Message :\n$message\n";
+
+            $headers  = "From: no-reply@mbcarsdz.com\r\n";
+            $headers .= "Reply-To: $email\r\n";
+            $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
+
+            if (mail($to, $subject, $body, $headers)) {
+                $success = true;
+                $nom = $prenom = $email = $telephone = $message = '';
+            } else {
+                $errors[] = "Erreur lors de l'envoi du message. Réessayez plus tard.";
+            }
         }
     }
 }
@@ -76,6 +88,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <?php if ($success): ?>
     <div style="background:#0f3f1d; color:#c5f7d2; padding:15px; border-radius:8px; margin-bottom:30px;">
       Votre message a bien été envoyé.
+    </div>
+  <?php endif; ?>
+
+  <?php if ($waLink): ?>
+    <div style="background:#0f3f1d; color:#c5f7d2; padding:18px; border-radius:10px; margin-bottom:30px;">
+      <p style="margin:0 0 14px;">Merci&nbsp;! Pour traiter votre demande au plus vite, contactez-nous directement sur WhatsApp&nbsp;:</p>
+      <a href="<?php echo htmlspecialchars($waLink); ?>" target="_blank" rel="noopener"
+         style="display:inline-block; background:#25D366; color:#fff; padding:12px 28px; border-radius:999px; font-weight:700; text-decoration:none;">
+        💬 Continuer sur WhatsApp
+      </a>
     </div>
   <?php endif; ?>
 
